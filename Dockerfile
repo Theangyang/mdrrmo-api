@@ -15,8 +15,9 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 
 RUN mkdir -p /var/www/html/public/uploads/incidents && chown -R www-data:www-data /var/www/html/public/uploads
-# Allow uploads up to 3 MB
-RUN printf "upload_max_filesize=3M\npost_max_size=4M\n" > /usr/local/etc/php/conf.d/uploads.ini
+# Photos arrive as base64 inside JSON (about 33% larger than the file).
+# create.php limits photos to 5 MB, so allow up to 8 MB for the request body.
+RUN printf "upload_max_filesize=6M\npost_max_size=8M\n" > /usr/local/etc/php/conf.d/uploads.ini
 
 # Render tells the app which port to use through $PORT
 CMD ["sh", "-c", "sed -i \"s/80/${PORT:-80}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && apache2-foreground"]
