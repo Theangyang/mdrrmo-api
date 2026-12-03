@@ -1,6 +1,5 @@
 
 <?php
-declare(strict_types=1);
 
 /**
  * MDRRMO Emergency Response System
@@ -9,9 +8,7 @@ declare(strict_types=1);
  * Endpoint: GET /api/incidents/list.php
  */
 
-// --------------------------------------------------
 // 1. CORS AND RESPONSE HEADERS
-// --------------------------------------------------
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -20,18 +17,14 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
-// --------------------------------------------------
-// 2. HANDLE PREFLIGHT REQUEST
-// --------------------------------------------------
+// 2. HANDLE OPTIONS REQUEST
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
-// --------------------------------------------------
 // 3. ALLOW ONLY GET REQUESTS
-// --------------------------------------------------
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -46,11 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
 
-    // --------------------------------------------------
     // 4. LOAD DATABASE CONNECTION
-    // --------------------------------------------------
 
-    // Correct PHP directory constant: __DIR__
     $databaseFile = dirname(__DIR__, 3) . '/src/db_connection.php';
 
     if (!is_file($databaseFile)) {
@@ -81,9 +71,7 @@ try {
         );
     }
 
-    // --------------------------------------------------
     // 5. READ OPTIONAL FILTERS
-    // --------------------------------------------------
 
     $status = isset($_GET['status'])
         ? trim((string) $_GET['status'])
@@ -99,9 +87,7 @@ try {
 
     $limit = max(1, min($limit, 500));
 
-    // --------------------------------------------------
     // 6. BUILD READ-ONLY SQL QUERY
-    // --------------------------------------------------
 
     $sql = "
         SELECT
@@ -136,9 +122,7 @@ try {
         LIMIT :limit
     ";
 
-    // --------------------------------------------------
     // 7. EXECUTE QUERY
-    // --------------------------------------------------
 
     $stmt = $pdo->prepare($sql);
 
@@ -152,9 +136,7 @@ try {
 
     $incidents = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // --------------------------------------------------
     // 8. FORMAT RESPONSE DATA
-    // --------------------------------------------------
 
     foreach ($incidents as &$incident) {
 
@@ -181,9 +163,7 @@ try {
 
     unset($incident);
 
-    // --------------------------------------------------
     // 9. RETURN SUCCESS RESPONSE
-    // --------------------------------------------------
 
     http_response_code(200);
 
@@ -196,9 +176,7 @@ try {
 
 } catch (Throwable $e) {
 
-    // --------------------------------------------------
     // 10. LOG ERROR
-    // --------------------------------------------------
 
     error_log(
         'MDRRMO incident list API error: ' . $e->getMessage()
