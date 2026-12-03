@@ -14,6 +14,7 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 WORKDIR /var/www/html
 COPY . /var/www/html
 
+RUN mkdir -p /var/www/html/public/uploads/incidents && chown -R www-data:www-data /var/www/html/public/uploads
 # Allow uploads up to 3 MB
 RUN printf "upload_max_filesize=3M\npost_max_size=4M\n" > /usr/local/etc/php/conf.d/uploads.ini
 
